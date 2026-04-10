@@ -13,6 +13,15 @@ public class AuthenticationMiddleware
 
     public async Task InvokeAsync(HttpContext context)
     {
+        // Temporary bypass for development testing
+        // Skip authentication when running in Development environment
+        var env = context.RequestServices.GetRequiredService<IWebHostEnvironment>();
+        if (env.IsDevelopment())
+        {
+            await _next(context);
+            return;
+        }
+
         // Check if Authorization header is present
         if (!context.Request.Headers.TryGetValue("Authorization", out var token))
         {
